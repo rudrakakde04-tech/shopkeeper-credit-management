@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Shopkeeper Credit Management</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    
+    <style>
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 3rem;
+            text-align: center;
+        }
+        .login-card .logo {
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .login-card .logo h1 {
+            font-size: 1.8rem;
+        }
+        .login-card .primary-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        .error-message {
+            color: var(--danger-color);
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: none;
+        }
+        .links {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container login-container">
+        <div class="glass-modal login-card">
+            <div class="logo">
+                <i class="fa-solid fa-users"></i>
+                <h1>Shopkeeper Credit Management</h1>
+            </div>
+            <h2 style="margin-bottom: 2rem; font-weight: 700;">Create Account</h2>
+            
+            <form id="signupForm">
+                <div class="form-group" style="text-align: left;">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required placeholder="admin@shop.com">
+                </div>
+                <div class="form-group" style="text-align: left;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="primary-btn" id="signupSubmitBtn">
+                    <i class="fa-solid fa-user-plus"></i> Sign Up
+                </button>
+            </form>
+            <p id="errorMessage" class="error-message"></p>
+            
+            <div class="links">
+                Already have an account? <a href="login.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    <script src="auth.js?v=2"></script>
+</body>
+</html>

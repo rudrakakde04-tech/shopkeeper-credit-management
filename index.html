@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopkeeper Credit Management - CRM</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <link rel="apple-touch-icon" href="icon.svg">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-header">
+            <div class="logo">
+                <i class="fa-solid fa-users"></i>
+                <div style="display: flex; flex-direction: column;">
+                    <h1>Shopkeeper Credit Management</h1>
+                    <span id="mainShopNameDisplay" class="shop-name-subtitle"></span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search customers...">
+                </div>
+                <button class="primary-btn" id="addCustomerBtn">
+                    <i class="fa-solid fa-plus"></i> Add Customer
+                </button>
+                
+                <!-- User Dropdown -->
+                <div class="user-dropdown-container hidden" id="userDropdownContainer">
+                    <button class="icon-btn" id="shopkeeperInfoBtn" onclick="toggleUserDropdown()" title="Menu">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <div class="user-dropdown-menu hidden" id="userDropdownMenu">
+                        <div class="dropdown-user-info">
+                            <div class="shopkeeper-avatar"><i class="fa-solid fa-user"></i></div>
+                            <div class="user-details">
+                                <span id="shopkeeperEmail" class="user-email-text"></span>
+                                <span class="user-role-text">Shopkeeper</span>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider" style="margin: 0;"></div>
+                        <a href="#" onclick="openProfileModal(); return false;"><i class="fa-solid fa-pen-to-square"></i> Edit Profile</a>
+                        <a href="#" id="logoutBtn" class="danger-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="customers-header">
+                <h2>Customer Directory</h2>
+                <span id="totalCustomersBadge" class="badge">0</span>
+            </div>
+            
+            <div id="customerGrid" class="customer-grid">
+                <!-- Customer cards will be injected here -->
+            </div>
+            <div id="noCustomersMessage" class="empty-state hidden">
+                <i class="fa-solid fa-users-slash"></i>
+                <p>No customers found.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="addCustomerModal" class="modal-overlay hidden">
+        <div class="modal glass-modal">
+            <div class="modal-header">
+                <h3>Add New Customer</h3>
+                <button class="close-btn" onclick="closeModal('addCustomerModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="addCustomerForm">
+                <div class="form-group">
+                    <label for="customerName">Full Name</label>
+                    <input type="text" id="customerName" required placeholder="Enter customer name">
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number</label>
+                    <input type="tel" id="customerPhone" required placeholder="Enter phone number">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn" onclick="closeModal('addCustomerModal')">Cancel</button>
+                    <button type="submit" class="primary-btn">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteWarningModal" class="modal-overlay hidden" style="z-index: 2000;">
+        <div class="modal glass-modal warning-modal">
+            <div class="modal-header">
+                <h3 class="danger-text"><i class="fa-solid fa-triangle-exclamation"></i> Warning</h3>
+                <button class="close-btn" onclick="closeModal('deleteWarningModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 1rem;">Are you sure you want to remove this customer? This will also permanently delete all their purchase and payment history.</p>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn" onclick="closeModal('deleteWarningModal')">Cancel</button>
+                    <button type="button" id="confirmDeleteBtn" class="primary-btn danger-btn">Delete Customer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details & Credit Modal -->
+    <div id="customerDetailsModal" class="modal-overlay hidden">
+        <div class="modal glass-modal large-modal">
+            <div class="modal-header">
+                <h3 id="detailCustomerName">Customer Details</h3>
+                <div class="header-right">
+                    <a id="detailCustomerPhone" href="#" class="phone-link"><i class="fa-solid fa-phone"></i> <span></span></a>
+                    <a id="detailCustomerSMS" href="#" class="phone-link" style="color: var(--success-color);"><i class="fa-solid fa-comment-sms"></i> <span>SMS Remind</span></a>
+                    <button class="action-btn danger-btn" onclick="confirmDeleteCustomer()"><i class="fa-solid fa-trash"></i> Remove</button>
+                    <button class="close-btn" onclick="closeModal('customerDetailsModal')"><i class="fa-solid fa-times"></i></button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="credit-summary">
+                    <h4>Total Due</h4>
+                    <h2 id="detailTotalCredit" class="total-credit-amount">₹0</h2>
+                </div>
+
+                <div class="actions-grid">
+                    <div class="add-action-section glass-panel">
+                        <h4><i class="fa-solid fa-cart-plus"></i> Add New Purchase</h4>
+                        <form id="addPurchaseForm" class="stacked-form">
+                            <input type="hidden" id="currentCustomerId">
+                            <input type="date" id="purchaseDate" required>
+                            <input type="text" id="purchaseItem" placeholder="Item Name" required>
+                            <input type="number" id="purchasePrice" placeholder="Price (₹)" min="0.01" step="0.01" required>
+                            <button type="submit" class="primary-btn"><i class="fa-solid fa-plus"></i> Add Purchase</button>
+                        </form>
+                    </div>
+
+                    <div class="add-action-section glass-panel success-panel">
+                        <h4><i class="fa-solid fa-hand-holding-dollar"></i> Receive Payment</h4>
+                        <form id="addPaymentForm" class="stacked-form">
+                            <input type="date" id="paymentDate" required>
+                            <input type="number" id="paymentAmount" placeholder="Amount Paid (₹)" min="0.01" step="0.01" required>
+                            <input type="text" id="paymentUtr" placeholder="UTR / Ref No. (Optional)">
+                            <button type="submit" class="primary-btn success-btn"><i class="fa-solid fa-check"></i> Record Payment</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="purchase-history">
+                    <h4>Transaction History</h4>
+                    <div class="table-container">
+                        <table id="transactionTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody">
+                                <!-- Transactions will be injected here -->
+                            </tbody>
+                        </table>
+                        <div id="noTransactionsMessage" class="empty-state hidden">
+                            <p>No transactions yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div id="profileModal" class="modal-overlay hidden">
+        <div class="modal glass-modal">
+            <div class="modal-header">
+                <h3>Edit Profile</h3>
+                <button class="close-btn" onclick="closeModal('profileModal')"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label for="displayName">Shop / Display Name</label>
+                    <input type="text" id="displayName" placeholder="e.g. My Awesome Shop" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="secondary-btn" onclick="closeModal('profileModal')">Cancel</button>
+                    <button type="submit" class="primary-btn" id="saveProfileBtn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase Config -->
+    <script src="firebase-config.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
