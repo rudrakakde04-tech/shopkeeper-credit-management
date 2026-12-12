@@ -2,7 +2,7 @@
 
 A Progressive Web App (PWA) designed to help shopkeepers and small retail businesses digitize customer credit (*udhaar*) tracking, manage transaction histories, and streamline customer relationship management with real-time cloud synchronization.
 
-🌐 **Live Website:** [shopkeeper-credit-management]([https://shopkeeper-credit-management.web.app/index.html](https://shopkeeper-credit-management.web.app/login.html))
+🌐 **Live Website:** [shopkeeper-credit-management]([https://shopkeeper-credit-management.web.app/index.html](https://shopkeeper-credit-management.web.app/login.html)
 
 ## 🚀 Features
 
